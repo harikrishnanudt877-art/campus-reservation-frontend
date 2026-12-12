@@ -26,7 +26,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signIn(credentials) {
       const response = await apiClient.post<{ data: { user: CampusUser } }>('/auth/login', credentials)
       queryClient.setQueryData(['auth', 'me'], response.data.data.user)
-      await queryClient.invalidateQueries()
+      // The login response already contains the authenticated user. Invalidate only
+      // user-scoped data that must be refreshed after sign-in; avoid refetching
+      // public campus-directory data and unrelated inactive queries.
+      await queryClient.invalidateQueries({ queryKey: ['reservations'] })
     },
     async signOut() {
       try {
