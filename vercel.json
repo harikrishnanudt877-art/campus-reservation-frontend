@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "https://campussphere-backend-xqcr.onrender.com/api"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "https://campussphere-backend-xqcr.onrender.com/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

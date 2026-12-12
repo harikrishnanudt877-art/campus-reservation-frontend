@@ -26,7 +26,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signIn(credentials) {
       const response = await apiClient.post<{ data: { user: CampusUser } }>('/auth/login', credentials)
       queryClient.setQueryData(['auth', 'me'], response.data.data.user)
-      await queryClient.invalidateQueries()
+      // The login response already contains the authenticated user. Do not
+      // invalidate every query: sign-out clears the previous user's cache, and
+      // protected pages will load their own data after navigation.
     },
     async signOut() {
       try {
