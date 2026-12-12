@@ -3,12 +3,12 @@ import { QueryClient } from '@tanstack/react-query'
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // General campus directory data can be reused briefly between pages.
-      staleTime: 60_000,
+      // Keep the existing freshness window: some queries contain live availability.
+      staleTime: 30_000,
+      // Retain inactive query results to make back-navigation faster.
       gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
       retry: 1,
-      networkMode: 'online',
     },
     mutations: {
       retry: 0,
