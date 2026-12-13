@@ -38,7 +38,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [academicYear, setAcademicYear] = useState('1')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const campusesQuery = useQuery({
@@ -75,7 +74,12 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           academicYear: Number(academicYear),
           password,
         })
-        setSubmitted(true)
+        navigate('/login', {
+          replace: true,
+          state: {
+            message: 'Your registration request was submitted. You can sign in after your campus approves your application.',
+          },
+        })
         return
       }
       await signIn({ campusSlug: selectedCampusSlug, email: email.trim(), password })
@@ -98,13 +102,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <Link to="/" className="auth-back"><ArrowLeft size={15} /> Back to home</Link>
         <div className="auth-form-wrap">
           <div className="auth-heading"><span className="auth-mobile-mark"><Command size={18} /></span><p className="eyebrow">{isRegister ? 'JOIN YOUR CAMPUS' : 'WELCOME BACK'}</p><h2>{isRegister ? 'Create your account' : 'Good to see you again.'}</h2><p>{isRegister ? 'Submit your student registration for campus approval.' : 'Sign in to pick up where you left off.'}</p></div>
-          {submitted ? (
-            <div className="auth-form" role="status">
-              <p>Your registration request was submitted. You can sign in after your campus approves your application.</p>
-              <Link className="button button-primary auth-submit" to="/login">Continue to sign in <ArrowRight size={16} /></Link>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="auth-form">
+          <form onSubmit={submit} className="auth-form">
               {loginMessage && <p className="auth-feedback" role="status">{loginMessage}</p>}
               {isRegister && <label>Full name<input required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Alex Morgan" /></label>}
               <label htmlFor="college-selector">College<SearchableSelect
@@ -139,8 +137,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               <label>Password<div className="password-field"><input required minLength={isRegister ? 12 : undefined} type={visible ? 'text' : 'password'} autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'At least 12 characters' : 'Your password'} /><button type="button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
               {error && <p className="form-error" role="alert">{error}</p>}
               <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting || !selectedCampusSlug || campusesQuery.isError || (isRegister && (!departmentId || departmentsQuery.isPending || departmentsQuery.isError))}>{isSubmitting ? (isRegister ? 'Submitting…' : 'Signing in…') : (isRegister ? 'Submit registration' : 'Sign in')} <ArrowRight size={16} /></button>
-            </form>
-          )}
+          </form>
           <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to CampusSphere?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create an account'}</Link></p>
           <Link className="auth-institution-link" to="/college-onboarding">Represent a college? Request onboarding</Link>
           {!isRegister && <Link className="auth-institution-link" to="/platform">Platform operator? Sign in to the platform console</Link>}
